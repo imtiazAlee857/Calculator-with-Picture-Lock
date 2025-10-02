@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator with Picture Lock Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 2rem;
+        }
+
+        .calculator {
+            background: #2c3e50;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .display-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .display {
+            width: 100%;
+            height: 90px;
+            background: #1a252f;
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 2.5rem;
+            text-align: right;
+            padding: 0 25px;
+            outline: none;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .expression {
+            position: absolute;
+            top: 10px;
+            right: 25px;
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        button {
+            height: 65px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .number {
+            background: #ecf0f1;
+            color: #2c3e50;
+        }
+
+        .number:hover {
+            background: #d5dbdb;
+        }
+
+        .operator {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .operator:hover {
+            background: #c0392b;
+        }
+
+        .equals {
+            background: #27ae60;
+            color: white;
+        }
+
+        .equals:hover {
+            background: #219a52;
+        }
+
+        .clear {
+            background: #f39c12;
+            color: white;
+        }
+
+        .clear:hover {
+            background: #d35400;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        .footer {
+            margin-top: 20px;
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Picture Lock Styles */
+        .picture-lock {
+            background: #2c3e50;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .picture-lock h2 {
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 1.5rem;
+        }
+
+        .lock-screen {
+            background: #1a252f;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .lock-screen img {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .pin-input {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .pin-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #7f8c8d;
+        }
+
+        .pin-dot.filled {
+            background: #27ae60;
+        }
+
+        .pin-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .pin-btn {
+            height: 50px;
+            background: #34495e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .pin-btn:hover {
+            background: #3d566e;
+        }
+
+        .lock-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .set-pin-btn {
+            background: #f39c12;
+            color: white;
+        }
+
+        .upload-btn {
+            background: #3498db;
+            color: white;
+        }
+
+        .gallery-btn {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .message {
+            color: #e74c3c;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* Gallery Styles */
+        .gallery-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #2c3e50;
+            color: white;
+        }
+
+        .gallery-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .close-gallery {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .gallery-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: #34495e;
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .empty-gallery {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: #7f8c8d;
+        }
+
+        .empty-gallery i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .upload-area {
+            border: 2px dashed #7f8c8d;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #3498db;
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculator with Picture Lock</h1>
+        <div class="calculator">
+            <div class="display-container">
+                <div class="expression" id="expression"></div>
+                <input type="text" class="display" id="display" readonly value="0">
+            </div>
+            <div class="buttons">
+                <button class="clear" onclick="clearDisplay()">C</button>
+                <button class="clear" onclick="deleteLast()">?</button>
+                <button class="operator" onclick="appendToDisplay('/')">/</button>
+                <button class="operator" onclick="appendToDisplay('*')">×</button>
+                
+                <button class="number" onclick="appendToDisplay('7')">7</button>
+                <button class="number" onclick="appendToDisplay('8')">8</button>
+                <button class="number" onclick="appendToDisplay('9')">9</button>
+                <button class="operator" onclick="appendToDisplay('-')">-</button>
+                
+                <button class="number" onclick="appendToDisplay('4')">4</button>
+                <button class="number" onclick="appendToDisplay('5')">5</button>
+                <button class="number" onclick="appendToDisplay('6')">6</button>
+                <button class="operator" onclick="appendToDisplay('+')">+</button>
+                
+                <button class="number" onclick="appendToDisplay('1')">1</button>
+                <button class="number" onclick="appendToDisplay('2')">2</button>
+                <button class="number" onclick="appendToDisplay('3')">3</button>
+                <button class="equals" onclick="calculate()">=</button>
+                
+                <button class="number zero" onclick="appendToDisplay('0')">0</button>
+                <button class="number" onclick="appendToDisplay('.')">.</button>
+                <button class="operator" onclick="appendToDisplay('%')">%</button>
+            </div>
+        </div>
+
+        <!-- Picture Lock Section -->
+        <div class="picture-lock">
+            <h2>Picture Lock Gallery</h2>
+            <div class="lock-screen" id="lockScreen">
+                <div id="lockMessage">Enter PIN to access your gallery</div>
+                <div class="pin-input" id="pinInput">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                <div class="pin-buttons">
+                    <button class="pin-btn" onclick="addPinDigit('1')">1</button>
+                    <button class="pin-btn" onclick="addPinDigit('2')">2</button>
+                    <button class="pin-btn" onclick="addPinDigit('3')">3</button>
+                    <button class="pin-btn" onclick="addPinDigit('4')">4</button>
+                    <button class="pin-btn" onclick="addPinDigit('5')">5</button>
+                    <button class="pin-btn" onclick="addPinDigit('6')">6</button>
+                    <button class="pin-btn" onclick="addPinDigit('7')">7</button>
+                    <button class="pin-btn" onclick="addPinDigit('8')">8</button>
+                    <button class="pin-btn" onclick="addPinDigit('9')">9</button>
+                    <button class="pin-btn" onclick="clearPin()">C</button>
+                    <button class="pin-btn" onclick="addPinDigit('0')">0</button>
+                    <button class="pin-btn" onclick="deletePinDigit()">?</button>
+                </div>
+                <div class="message" id="pinMessage"></div>
+            </div>
+            <div class="lock-actions">
+                <button class="action-btn set-pin-btn" onclick="setPinMode()">Set PIN</button>
+                <button class="action-btn gallery-btn" onclick="openGallery()">Open Gallery</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            ?? ??? ?????? ??? ????? ?? ??? ??????!
+        </div>
+    </div>
+
+    <!-- Gallery View -->
+    <div class="gallery-container" id="galleryContainer">
+        <div class="gallery-header">
+            <div class="gallery-title">My Private Gallery</div>
+            <button class="close-gallery" onclick="closeGallery()">Close</button>
+        </div>
+        <div class="gallery-content">
+            <div class="upload-area" onclick="uploadImage()">
+                <div class="upload-icon">+</div>
+                <div>Add New Picture</div>
+            </div>
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Gallery items will be added here dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for image upload -->
+    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+
+    <script>
+        // Calculator functionality
+        const display = document.getElementById('display');
+        const expressionDisplay = document.getElementById('expression');
+        let currentExpression = '';
+
+        function appendToDisplay(value) {
+            if (display.value === '0' && value !== '.') {
+                display.value = '';
+            }
+            
+            // Prevent multiple decimal points in a number
+            if (value === '.' && display.value.includes('.')) {
+                const lastOperatorIndex = Math.max(
+                    display.value.lastIndexOf('+'),
+                    display.value.lastIndexOf('-'),
+                    display.value.lastIndexOf('*'),
+                    display.value.lastIndexOf('/')
+                );
+                
+                const currentNumber = display.value.substring(lastOperatorIndex + 1);
+                if (currentNumber.includes('.')) {
+                    return;
+                }
+            }
+            
+            display.value += value;
+        }
+
+        function clearDisplay() {
+            display.value = '0';
+            expressionDisplay.textContent = '';
+            currentExpression = '';
+        }
+
+        function deleteLast() {
+            if (display.value.length > 1) {
+                display.value = display.value.slice(0, -1);
+            } else {
+                display.value = '0';
+            }
+        }
+
+        function calculate() {
+            try {
+                // Save current expression
+                currentExpression = display.value;
+                
+                // Replace × with * for calculation
+                let expression = display.value.replace(/×/g, '*');
+                
+                // Handle percentage calculations
+                expression = expression.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+                
+                // Evaluate the expression
+                const result = eval(expression);
+                
+                // Show expression above the result
+                expressionDisplay.textContent = currentExpression + ' =';
+                
+                // Display result with proper formatting
+                if (Number.isInteger(result)) {
+                    display.value = result;
+                } else {
+                    display.value = parseFloat(result.toFixed(10)).toString();
+                }
+            } catch (error) {
+                display.value = 'Error';
+                setTimeout(() => {
+                    clearDisplay();
+                }, 1500);
+            }
+        }
+
+        // Picture Lock functionality
+        let currentPin = '';
+        let savedPin = localStorage.getItem('pictureLockPin') || '';
+        let savedImages = JSON.parse(localStorage.getItem('pictureLockImages')) || [];
+        let isSettingPin = false;
+        let pinDigits = [];
+
+        const pinInput = document.getElementById('pinInput');
+        const pinMessage = document.getElementById('pinMessage');
+        const lockMessage = document.getElementById('lockMessage');
+        const galleryContainer = document.getElementById('galleryContainer');
+        const galleryGrid = document.getElementById('galleryGrid');
+
+        // Initialize the lock screen
+        function initializeLockScreen() {
+            updatePinDots();
+            lockMessage.textContent = 'Enter PIN to access your gallery';
+        }
+
+        function updatePinDots() {
+            const dots = pinInput.querySelectorAll('.pin-dot');
+            dots.forEach((dot, index) => {
+                if (index < pinDigits.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            });
+        }
+
+        function addPinDigit(digit) {
+            if (pinDigits.length < 4) {
+                pinDigits.push(digit);
+                updatePinDots();
+                
+                if (pinDigits.length === 4) {
+                    checkPin();
+                }
+            }
+        }
+
+        function deletePinDigit() {
+            if (pinDigits.length > 0) {
+                pinDigits.pop();
+                updatePinDots();
+                pinMessage.textContent = '';
+            }
+        }
+
+        function clearPin() {
+            pinDigits = [];
+            updatePinDots();
+            pinMessage.textContent = '';
+        }
+
+        function checkPin() {
+            const enteredPin = pinDigits.join('');
+            
+            if (isSettingPin) {
+                // Setting a new PIN
+                if (savedPin === '') {
+                    savedPin = enteredPin;
+                    localStorage.setItem('pictureLockPin', savedPin);
+                    pinMessage.textContent = 'PIN set successfully!';
+                    pinMessage.style.color = '#27ae60';
+                    isSettingPin = false;
+                } else {
+                    if (enteredPin === savedPin) {
+                        pinMessage.textContent = 'Enter new PIN';
+                        pinMessage.style.color = '#27ae60';
+                        savedPin = '';
+                        pinDigits = [];
+                        updatePinDots();
+                    } else {
+                        pinMessage.textContent = 'Incorrect current PIN';
+                        pinMessage.style.color = '#e74c3c';
+                        clearPin();
+                    }
+                }
+            } else {
+                // Unlocking with PIN
+                if (enteredPin === savedPin) {
+                    // Open the gallery
+                    openGallery();
+                    clearPin();
+                } else {
+                    pinMessage.textContent = 'Incorrect PIN';
+                    pinMessage.style.color = '#e74c3c';
+                    clearPin();
+                }
+            }
+        }
+
+        function setPinMode() {
+            if (savedPin === '') {
+                pinMessage.textContent = 'Enter a 4-digit PIN';
+                pinMessage.style.color = '#f39c12';
+            } else {
+                pinMessage.textContent = 'Enter current PIN to change';
+                pinMessage.style.color = '#f39c12';
+            }
+            isSettingPin = true;
+            clearPin();
+        }
+
+        function openGallery() {
+            if (savedPin === '') {
+                pinMessage.textContent = 'Please set a PIN first';
+                pinMessage.style.color = '#e74c3c';
+                return;
+            }
+            
+            // Show gallery only if PIN is correct
+            if (pinDigits.join('') === savedPin || isSettingPin === false) {
+                galleryContainer.style.display = 'flex';
+                renderGallery();
+            }
+        }
+
+        function closeGallery() {
+            galleryContainer.style.display = 'none';
+            clearPin();
+        }
+
+        function uploadImage() {
+            document.getElementById('imageUpload').click();
+        }
+
+        // Handle image upload
+        document.getElementById('imageUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const imageData = event.target.result;
+                    savedImages.push(imageData);
+                    localStorage.setItem('pictureLockImages', JSON.stringify(savedImages));
+                    renderGallery();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function renderGallery() {
+            galleryGrid.innerHTML = '';
+            
+            if (savedImages.length === 0) {
+                galleryGrid.innerHTML = `
+                    <div class="empty-gallery">
+                        <div class="upload-icon">+</div>
+                        <div>No images yet. Click "Add New Picture" to upload.</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            savedImages.forEach((imageData, index) => {
+                const galleryItem = document.createElement('div');
+                galleryItem.className = 'gallery-item';
+                galleryItem.innerHTML = `<img src="${imageData}" alt="Gallery Image ${index + 1}">`;
+                galleryGrid.appendChild(galleryItem);
+            });
+        }
+
+        // Keyboard support for calculator
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                appendToDisplay(key);
+            } else if (key === '.') {
+                appendToDisplay('.');
+            } else if (key === '+' || key === '-' || key === '*') {
+                appendToDisplay(key);
+            } else if (key === '/') {
+                event.preventDefault();
+                appendToDisplay('/');
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                deleteLast();
+            } else if (key === '%') {
+                appendToDisplay('%');
+            }
+        });
+
+        // Initialize
+        clearDisplay();
+        initializeLockScreen();
+    </script>
+</body>
+</html>
